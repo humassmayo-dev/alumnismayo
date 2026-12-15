@@ -59,10 +59,10 @@
                 </div>
 
                 <!-- Status Koneksi Database GAS & Tombol Admin -->
+                <!-- Status Koneksi Database GAS (Animasi Minimalis Tanpa Teks) & Tombol Admin -->
                 <div class="flex items-center gap-3">
-                    <div id="db-status-badge" class="flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200">
-                        <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
-                        <span id="db-status-text">Mode Lokal (Data Dummy)</span>
+                    <div id="db-status-badge" title="Status Sinkronisasi Database" class="flex items-center justify-center w-8 h-8 rounded-full bg-slate-100 border border-slate-200 transition-all">
+                        <span id="db-status-indicator" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
                     </div>
                     <button onclick="switchTab('settings')" class="flex items-center gap-1.5 px-3 py-1.5 text-slate-600 hover:text-blue-600 bg-slate-100 hover:bg-blue-50 rounded-lg text-xs font-medium transition" title="Login Admin / Setup GAS">
                         <i id="header-lock-icon" class="fas fa-lock"></i>
@@ -215,16 +215,74 @@
                     </div>
                 </div>
             </div>
+
+            <!-- ========================================== -->
+            <!-- SUB-SECTION: KOMENTAR & KESAN ALUMNI       -->
+            <!-- ========================================== -->
+            <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-slate-100 pb-4">
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                            <i class="fas fa-comments text-blue-600"></i> Komentar & Kesan Alumni SMAYO
+                        </h3>
+                        <p class="text-xs text-slate-500 mt-0.5">Pesan, kesan, dan motivasi dari alumni lintas angkatan untuk almamater.</p>
+                    </div>
+                    <button onclick="toggleCommentModal(true)" class="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs sm:text-sm rounded-xl shadow-md shadow-blue-600/20 transition flex items-center gap-2 shrink-0">
+                        <i class="fas fa-plus"></i> Tambah Komentar
+                    </button>
+                </div>
+
+                <!-- Daftar Kartu Komentar Alumni -->
+                <div id="comments-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <!-- Diisi via JavaScript -->
+                </div>
+            </div>
         </section>
 
+        <!-- Modal Tambah Komentar Alumni -->
+        <div id="comment-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-md w-full overflow-hidden animate-fade-in">
+                <div class="bg-slate-900 px-6 py-4 text-white flex justify-between items-center">
+                    <h3 class="font-bold text-base flex items-center gap-2">
+                        <i class="fas fa-comment-dots text-blue-400"></i> Tambah Komentar Alumni
+                    </h3>
+                    <button onclick="toggleCommentModal(false)" class="text-slate-400 hover:text-white transition">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <form id="comment-form" onsubmit="handleCommentSubmit(event)" class="p-6 space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Nama Alumni *</label>
+                        <input type="text" id="comment-nama" required placeholder="Contoh: Ahmad Fauzi" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Angkatan (Tahun Masuk) *</label>
+                        <input type="number" id="comment-angkatan" required min="1980" max="2030" placeholder="Contoh: 2020" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Komentar *</label>
+                        <textarea id="comment-isi" rows="4" required placeholder="Tuliskan pesan, kesan, atau motivasi Anda untuk adik kelas dan SMAYO..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition text-sm"></textarea>
+                    </div>
+                    <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-100">
+                        <button type="button" onclick="toggleCommentModal(false)" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium text-sm transition">
+                            Batal
+                        </button>
+                        <button type="submit" id="btn-submit-comment" class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow-md shadow-blue-600/20 transition flex items-center gap-2">
+                            <i class="fas fa-paper-plane"></i> <span>Kirim Komentar</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
         <!-- ========================================== -->
-        <!-- SECTION 2: FORMULIR TRACER STUDY           -->
+        <!-- SECTION 2: FORMULIR TRACER STUDY ALUMNI    -->
         <!-- ========================================== -->
         <section id="view-form" class="hidden max-w-3xl mx-auto">
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                 <div class="bg-slate-900 p-6 text-white">
-                    <h2 class="text-xl font-bold">Formulir Tracer Study Alumni SMAYO</h2>
-                    <p class="text-slate-300 text-sm mt-1">Silakan lengkapi biodata dan aktivitas terkini Anda setelah lulus dari SMAYO.</p>
+                    <h2 class="text-xl font-bold">Formulir Kuesioner Tracer Study Alumni SMAYO</h2>
+                    <p class="text-slate-300 text-sm mt-1">Silakan lengkapi data identitas dan aktivitas Anda saat ini dengan benar.</p>
                 </div>
 
                 <form id="tracer-form" onsubmit="handleFormSubmit(event)" class="p-6 sm:p-8 space-y-6">
@@ -446,7 +504,7 @@
                         <li>Buka <strong>Google Sheets</strong> baru di Google Drive Anda.</li>
                         <li>Klik menu <strong>Ekstensi (Extensions)</strong> &gt; <strong>Apps Script</strong>.</li>
                         <li>Hapus semua kode yang ada, lalu salin dan tempel (paste) kode <strong>Code.gs</strong> di bawah ini:</li>
-                        <li>Pilih fungsi <strong><code>setupSpreadsheet</code></strong> di toolbar atas Apps Script, lalu klik <strong>Jalankan (Run)</strong> untuk membuat tab <code>DataAlumniSMAYO</code> secara otomatis.</li>
+                        <li>Pilih fungsi <strong><code>setupSpreadsheet</code></strong> di toolbar atas Apps Script, lalu klik <strong>Jalankan (Run)</strong> untuk membuat tab <code>DataAlumniSMAYO</code> dan <code>KomentarAlumniSMAYO</code> secara otomatis.</li>
                     </ol>
 
                     <!-- Blok Kode GAS -->
@@ -454,8 +512,9 @@
                         <button onclick="copyGasCode()" class="absolute top-3 right-3 bg-white/10 hover:bg-white/20 text-white px-3 py-1.5 rounded-lg text-xs font-sans flex items-center gap-1.5 transition">
                             <i class="fas fa-copy"></i> Salin Kode
                         </button>
-<pre id="gas-code-block">// KODE GOOGLE APPS SCRIPT (Code.gs) - TRACER STUDY ALUMNI SMAYO
+<pre id="gas-code-block">// KODE GOOGLE APPS SCRIPT (Code.gs) - TRACER STUDY & KOMENTAR ALUMNI SMAYO
 const SHEET_NAME = "DataAlumniSMAYO";
+const COMMENT_SHEET_NAME = "KomentarAlumniSMAYO";
 
 function setupSpreadsheet() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -471,12 +530,22 @@ function setupSpreadsheet() {
   }
   sheet.getRange(1, 1, 1, headers.length).setBackground("#1e3a8a").setFontColor("#ffffff").setFontWeight("bold");
   sheet.setFrozenRows(1);
+
+  let commentSheet = ss.getSheetByName(COMMENT_SHEET_NAME) || ss.insertSheet(COMMENT_SHEET_NAME);
+  const commentHeaders = ["Timestamp", "Nama Alumni", "Angkatan (Tahun Masuk)", "Komentar"];
+  if (commentSheet.getRange(1, 1).getValue() !== "Timestamp") {
+    commentSheet.getRange(1, 1, 1, commentHeaders.length).setValues([commentHeaders]);
+  }
+  commentSheet.getRange(1, 1, 1, commentHeaders.length).setBackground("#0f172a").setFontColor("#ffffff").setFontWeight("bold");
+  commentSheet.setFrozenRows(1);
 }
 
 function doGet(e) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   let sheet = ss.getSheetByName(SHEET_NAME);
-  if (!sheet) { setupSpreadsheet(); sheet = ss.getSheetByName(SHEET_NAME); }
+  let commentSheet = ss.getSheetByName(COMMENT_SHEET_NAME);
+  if (!sheet || !commentSheet) { setupSpreadsheet(); sheet = ss.getSheetByName(SHEET_NAME); commentSheet = ss.getSheetByName(COMMENT_SHEET_NAME); }
+  
   const rows = sheet.getDataRange().getValues();
   const data = [];
   for (let i = rows.length - 1; i >= 1; i--) {
@@ -489,14 +558,30 @@ function doGet(e) {
       detailAktivitas: String(rows[i][12]), studiLanjut: String(rows[i][13])
     });
   }
-  return ContentService.createTextOutput(JSON.stringify({ status: "success", data: data })).setMimeType(ContentService.MimeType.JSON);
+
+  const commentRows = commentSheet.getDataRange().getValues();
+  const comments = [];
+  for (let i = commentRows.length - 1; i >= 1; i--) {
+    if (!commentRows[i][1]) continue;
+    comments.push({
+      timestamp: commentRows[i][0] ? Utilities.formatDate(new Date(commentRows[i][0]), Session.getScriptTimeZone(), "dd MMM yyyy") : "",
+      nama: String(commentRows[i][1]), angkatan: String(commentRows[i][2]), komentar: String(commentRows[i][3])
+    });
+  }
+  return ContentService.createTextOutput(JSON.stringify({ status: "success", data: data, comments: comments })).setMimeType(ContentService.MimeType.JSON);
 }
 
 function doPost(e) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const p = JSON.parse(e.postData.contents);
+  if (p.action === "addComment") {
+    let commentSheet = ss.getSheetByName(COMMENT_SHEET_NAME);
+    if (!commentSheet) { setupSpreadsheet(); commentSheet = ss.getSheetByName(COMMENT_SHEET_NAME); }
+    commentSheet.appendRow([new Date(), p.nama, p.angkatan, p.komentar]);
+    return ContentService.createTextOutput(JSON.stringify({ status: "success" })).setMimeType(ContentService.MimeType.JSON);
+  }
   let sheet = ss.getSheetByName(SHEET_NAME);
   if (!sheet) { setupSpreadsheet(); sheet = ss.getSheetByName(SHEET_NAME); }
-  const p = JSON.parse(e.postData.contents);
   sheet.appendRow([
     new Date(), p.nama, p.tahun, p.alamat, p.kecamatan, p.kabupaten,
     p.provinsi, p.wa, p.email, p.medsos, p.linkMedsos,
@@ -582,8 +667,18 @@ function doPost(e) {
             { nama: "Zulfikar Ali", tahun: "2022", alamat: "Jl. Jenderal Sudirman No. 105", kecamatan: "Ilir Timur I", kabupaten: "Kota Palembang", provinsi: "Sumatera Selatan", wa: "081234567837", email: "zulfikar.ali@gmail.com", medsos: "Tidak punya", linkMedsos: "-", aktivitas: "Kerja", detailAktivitas: "PT Bukit Asam Tbk", studiLanjut: "Bekerja" }
         ];
 
+        // Data Dummy Komentar Alumni Bawaan
+        const initialDummyComments = [
+            { nama: "Ahmad Fauzi", angkatan: "2020", komentar: "Bangga pernah menjadi bagian dari keluarga besar SMAYO. Ilmu dan kedisiplinan dari bapak/ibu guru sangat membantu selama kuliah di ITS.", timestamp: "12 Mei 2026" },
+            { nama: "Nadia Putri", angkatan: "2021", komentar: "Semangat untuk adik-adik kelas XII yang sedang mempersiapkan SNBP dan SNBT! Jangan ragu berkonsultasi dengan guru BK SMAYO.", timestamp: "03 Jun 2026" },
+            { nama: "Rizky Pratama", angkatan: "2021", komentar: "Pengalaman berorganisasi di OSIS SMAYO menjadi bekal berharga saat terjun langsung di dunia kerja industri.", timestamp: "19 Jul 2026" }
+        ];
+
         // State Aplikasi
         let alumniData = [];
+        let alumniComments = [];
+        let isUsingDummyData = true;
+        let isUsingDummyComments = true;
         let gasWebAppUrl = DEFAULT_GAS_URL || localStorage.getItem('tracer_smayo_gas_url') || '';
         let charts = {};
         let isAdminLoggedIn = sessionStorage.getItem('tracer_admin_logged_in') === 'true';
@@ -621,37 +716,71 @@ function doPost(e) {
 
         function loadLocalData() {
             const saved = localStorage.getItem('tracer_smayo_dummy_data');
+            const isRealLocal = localStorage.getItem('tracer_smayo_is_real_data') === 'true';
             if (saved) {
                 alumniData = JSON.parse(saved);
+                isUsingDummyData = !isRealLocal;
             } else {
                 alumniData = [...initialDummyData];
+                isUsingDummyData = true;
                 localStorage.setItem('tracer_smayo_dummy_data', JSON.stringify(alumniData));
             }
-            updateStatusBadge(false);
+
+            const savedComments = localStorage.getItem('tracer_smayo_dummy_comments');
+            const isRealCommentsLocal = localStorage.getItem('tracer_smayo_is_real_comments') === 'true';
+            if (savedComments) {
+                alumniComments = JSON.parse(savedComments);
+                isUsingDummyComments = !isRealCommentsLocal;
+            } else {
+                alumniComments = [...initialDummyComments];
+                isUsingDummyComments = true;
+                localStorage.setItem('tracer_smayo_dummy_comments', JSON.stringify(alumniComments));
+            }
+
+            updateStatusBadge('local');
         }
 
         function resetDummyData() {
             alumniData = [...initialDummyData];
+            alumniComments = [...initialDummyComments];
+            isUsingDummyData = true;
+            isUsingDummyComments = true;
             localStorage.setItem('tracer_smayo_dummy_data', JSON.stringify(alumniData));
+            localStorage.setItem('tracer_smayo_is_real_data', 'false');
+            localStorage.setItem('tracer_smayo_dummy_comments', JSON.stringify(alumniComments));
+            localStorage.setItem('tracer_smayo_is_real_comments', 'false');
             updateAllViews();
             showToast('Data dummy alumni SMAYO berhasil dikembalikan ke awal!', 'info');
         }
 
         async function fetchFromGAS() {
-            updateStatusBadge(true, 'Menghubungkan ke GAS...');
+            updateStatusBadge('loading');
             try {
                 const response = await fetch(gasWebAppUrl);
                 const result = await response.json();
                 if (result.status === 'success') {
-                    alumniData = result.data.length > 0 ? result.data : [...initialDummyData];
-                    updateStatusBadge(true, 'Terhubung Database');
-                    showToast('Data berhasil disinkronkan dari Google Sheets!', 'success');
+                    // Jika sudah ada minimal 1 data asli di spreadsheet, ganti total data dummy dengan data asli
+                    if (result.data && result.data.length > 0) {
+                        alumniData = result.data;
+                        isUsingDummyData = false;
+                    } else {
+                        alumniData = [...initialDummyData];
+                        isUsingDummyData = true;
+                    }
+
+                    if (result.comments && result.comments.length > 0) {
+                        alumniComments = result.comments;
+                        isUsingDummyComments = false;
+                    } else {
+                        alumniComments = [...initialDummyComments];
+                        isUsingDummyComments = true;
+                    }
+                    updateStatusBadge('connected');
                 } else {
                     throw new Error('Format respon GAS tidak valid');
                 }
             } catch (error) {
                 console.error(error);
-                showToast('Gagal mengambil data dari GAS. Beralih ke data lokal.', 'error');
                 loadLocalData();
             }
             updateAllViews();
@@ -667,6 +796,7 @@ function doPost(e) {
             localStorage.setItem('tracer_smayo_gas_url', url);
             document.getElementById('btn-disconnect').classList.remove('hidden');
             fetchFromGAS();
+            showToast('URL GAS disimpan & disinkronkan!', 'success');
         }
 
         function disconnectGas() {
@@ -683,62 +813,69 @@ function doPost(e) {
             }
         }
 
-        function updateStatusBadge(isConnected, text) {
+        // Animasi indikator status bersih tanpa teks
+        function updateStatusBadge(state) {
             const badge = document.getElementById('db-status-badge');
-            const statusText = document.getElementById('db-status-text');
-            if (isConnected) {
-                badge.className = "flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200";
-                badge.querySelector('span').className = "w-2 h-2 rounded-full bg-emerald-500";
-                statusText.textContent = text || "Terhubung Database";
+            const indicator = document.getElementById('db-status-indicator');
+
+            if (state === 'loading') {
+                badge.title = "Menyinkronkan database...";
+                badge.className = "flex items-center justify-center w-8 h-8 rounded-full bg-blue-50 border border-blue-200 transition-all";
+                indicator.className = "w-4 h-4 rounded-full border-2 border-blue-600 border-t-transparent animate-spin";
+            } else if (state === 'connected') {
+                badge.title = "Database aktif";
+                badge.className = "flex items-center justify-center w-8 h-8 rounded-full bg-emerald-50 border border-emerald-200 transition-all";
+                indicator.className = "relative flex h-2.5 w-2.5";
+                indicator.innerHTML = `<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span><span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>`;
             } else {
-                badge.className = "flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200";
-                badge.querySelector('span').className = "w-2 h-2 rounded-full bg-amber-500 animate-pulse";
-                statusText.textContent = "Mode Lokal (Data Dummy)";
+                badge.title = "Penyimpanan lokal";
+                badge.className = "flex items-center justify-center w-8 h-8 rounded-full bg-amber-50 border border-amber-200 transition-all";
+                indicator.innerHTML = "";
+                indicator.className = "w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse";
             }
         }
 
         // ==========================================
-        // 3. LOGIKA INPUT DINAMIS PADA FORMULIR
+        // 3. INTERAKSI DINAMIS FORMULIR & TABEL
         // ==========================================
         function toggleMedsosInput() {
             const medsos = document.getElementById('input-medsos').value;
-            const wrapLink = document.getElementById('wrap-link-medsos');
-            const inputLink = document.getElementById('input-link-medsos');
-            const labelLink = document.getElementById('label-link-medsos');
+            const wrap = document.getElementById('wrap-link-medsos');
+            const label = document.getElementById('label-link-medsos');
+            const input = document.getElementById('input-link-medsos');
 
             if (medsos === 'Tidak punya') {
-                wrapLink.classList.add('hidden');
-                inputLink.required = false;
-                inputLink.value = '';
+                wrap.classList.add('hidden');
+                input.required = false;
+                input.value = '';
             } else {
-                wrapLink.classList.remove('hidden');
-                inputLink.required = true;
-                labelLink.textContent = `Link Profil ${medsos} *`;
-                
+                wrap.classList.remove('hidden');
+                input.required = true;
                 const placeholders = {
-                    'IG': 'https://instagram.com/username',
+                    'IG': 'https://instagram.com/username atau @username',
                     'TikTok': 'https://tiktok.com/@username',
                     'YouTube': 'https://youtube.com/@channel',
-                    'FB': 'https://facebook.com/username'
+                    'FB': 'https://facebook.com/nama.profil'
                 };
-                inputLink.placeholder = placeholders[medsos] || 'Masukkan link profil media sosial...';
+                label.textContent = `Link / Username ${medsos} *`;
+                input.placeholder = placeholders[medsos] || 'Masukkan link profil medsos';
             }
         }
 
         function toggleAktivitasInput() {
             const aktivitas = document.getElementById('input-aktivitas').value;
-            const labelDetail = document.getElementById('label-detail-aktivitas');
-            const inputDetail = document.getElementById('input-detail-aktivitas');
+            const label = document.getElementById('label-detail-aktivitas');
+            const input = document.getElementById('input-detail-aktivitas');
 
             if (aktivitas === 'Kuliah') {
-                labelDetail.textContent = 'Nama Kampus / Perguruan Tinggi *';
-                inputDetail.placeholder = 'Contoh: Universitas Brawijaya';
+                label.textContent = 'Nama Kampus / Perguruan Tinggi *';
+                input.placeholder = 'Contoh: Universitas Brawijaya';
             } else if (aktivitas === 'Kerja') {
-                labelDetail.textContent = 'Kerja di Mana (Nama Perusahaan / Instansi) *';
-                inputDetail.placeholder = 'Contoh: PT Telkom Indonesia';
+                label.textContent = 'Kerja di Mana (Nama Perusahaan / Instansi) *';
+                input.placeholder = 'Contoh: PT Telkom Indonesia / RSUD Lumajang';
             } else {
-                labelDetail.textContent = 'Keterangan Aktivitas Saat Ini *';
-                inputDetail.placeholder = 'Contoh: Wirausaha / Kursus / Persiapan Kedinasan';
+                label.textContent = 'Keterangan Aktivitas Saat Ini *';
+                input.placeholder = 'Contoh: Wirausaha / Persiapan Kedinasan / Kursus';
             }
         }
 
@@ -749,11 +886,12 @@ function doPost(e) {
         }
 
         // ==========================================
-        // 4. UPDATE SEMUA TAMPILAN & TABEL
+        // 4. UPDATE SEMUA TAMPILAN, KOMENTAR & TABEL
         // ==========================================
         function updateAllViews() {
             document.getElementById('total-badge').textContent = alumniData.length;
             updateDashboard();
+            renderComments();
             renderTable();
         }
 
@@ -764,14 +902,13 @@ function doPost(e) {
 
             const filtered = alumniData.filter(item => 
                 item.nama.toLowerCase().includes(query) ||
-                item.tahun.toLowerCase().includes(query) ||
                 item.kabupaten.toLowerCase().includes(query) ||
                 item.provinsi.toLowerCase().includes(query) ||
                 (item.detailAktivitas && item.detailAktivitas.toLowerCase().includes(query))
             );
 
             if (filtered.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-400">Tidak ada data responden yang cocok.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-400">Tidak ada data alumni yang cocok.</td></tr>`;
                 return;
             }
 
@@ -783,35 +920,141 @@ function doPost(e) {
                 };
                 const badgeClass = aktivitasColors[item.aktivitas] || 'bg-slate-100 text-slate-700';
 
-                const medsosBadge = item.medsos && item.medsos !== 'Tidak punya'
-                    ? `<a href="${item.linkMedsos.startsWith('http') ? item.linkMedsos : 'https://' + item.linkMedsos}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-medium text-blue-600 hover:underline"><i class="fas fa-external-link-alt text-[10px]"></i> ${item.medsos}</a>`
-                    : `<span class="text-xs text-slate-400">Tidak punya medsos</span>`;
+                const medsosLinkHTML = (item.medsos && item.medsos !== 'Tidak punya' && item.linkMedsos && item.linkMedsos !== '-')
+                    ? `<a href="${item.linkMedsos.startsWith('http') ? item.linkMedsos : 'https://' + item.linkMedsos}" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline text-xs flex items-center gap-1 mt-0.5"><i class="fas fa-external-link-alt text-[10px]"></i> ${item.medsos}</a>`
+                    : `<span class="text-xs text-slate-400">${item.medsos || 'Tidak punya'}</span>`;
 
                 const tr = document.createElement('tr');
                 tr.className = 'hover:bg-slate-50/80 transition';
                 tr.innerHTML = `
                     <td class="py-3.5 px-4">
                         <div class="font-semibold text-slate-900 capitalize">${item.nama}</div>
-                        <div class="text-xs text-slate-500">Lulus Tahun ${item.tahun}</div>
+                        <div class="text-xs text-slate-500">Lulusan ${item.tahun}</div>
                     </td>
                     <td class="py-3.5 px-4">
                         <div class="text-slate-800 font-medium">${item.kabupaten}, ${item.provinsi}</div>
-                        <div class="text-xs text-slate-500">Kec. ${item.kecamatan} — ${item.alamat}</div>
+                        <div class="text-xs text-slate-500">Kec. ${item.kecamatan}</div>
                     </td>
                     <td class="py-3.5 px-4">
                         <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${badgeClass}">${item.aktivitas}</span>
                         <div class="text-xs text-slate-700 font-medium mt-1">${item.detailAktivitas || '-'}</div>
                     </td>
                     <td class="py-3.5 px-4">
-                        <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">${item.studiLanjut}</span>
+                        <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 text-xs font-semibold">${item.studiLanjut || '-'}</span>
                     </td>
                     <td class="py-3.5 px-4">
-                        <div class="text-xs text-slate-800 font-medium"><i class="fab fa-whatsapp text-emerald-600 mr-1"></i>${item.wa}</div>
-                        ${item.email && item.email !== '-' ? `<div class="text-xs text-slate-500 truncate max-w-[160px]">${item.email}</div>` : ''}
-                        <div class="mt-0.5">${medsosBadge}</div>
+                        <div class="text-xs font-medium text-slate-800"><i class="fab fa-whatsapp text-emerald-500 mr-1"></i>${item.wa}</div>
+                        ${medsosLinkHTML}
                     </td>
                 `;
                 tbody.appendChild(tr);
+            });
+        }
+
+        function renderComments() {
+            const container = document.getElementById('comments-list');
+            if (!container) return;
+            container.innerHTML = '';
+
+            if (alumniComments.length === 0) {
+                container.innerHTML = `<div class="col-span-full py-8 text-center text-slate-400 text-sm">Belum ada komentar dari alumni. Jadilah yang pertama memberikan kesan!</div>`;
+                return;
+            }
+
+            alumniComments.forEach(item => {
+                const initials = escapeHTML(item.nama || 'A').trim().charAt(0).toUpperCase();
+                const card = document.createElement('div');
+                card.className = 'bg-slate-50/80 border border-slate-200/80 rounded-2xl p-5 flex flex-col justify-between gap-4 hover:shadow-md transition';
+                card.innerHTML = `
+                    <p class="text-sm text-slate-700 leading-relaxed italic">"${escapeHTML(item.komentar)}"</p>
+                    <div class="flex items-center justify-between pt-3 border-t border-slate-200/60">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-9 h-9 rounded-full bg-blue-600 text-white font-bold text-xs flex items-center justify-center shrink-0">
+                                ${initials}
+                            </div>
+                            <div>
+                                <div class="text-xs font-bold text-slate-900 capitalize">${escapeHTML(item.nama)}</div>
+                                <div class="text-[11px] text-blue-600 font-medium">Angkatan ${escapeHTML(item.angkatan)}</div>
+                            </div>
+                        </div>
+                        <span class="text-[11px] text-slate-400">${escapeHTML(item.timestamp || '')}</span>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function toggleCommentModal(show) {
+            const modal = document.getElementById('comment-modal');
+            if (show) {
+                modal.classList.remove('hidden');
+            } else {
+                modal.classList.add('hidden');
+                document.getElementById('comment-form').reset();
+            }
+        }
+
+        async function handleCommentSubmit(e) {
+            e.preventDefault();
+            const btn = document.getElementById('btn-submit-comment');
+            const originalHTML = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> <span>Mengirim...</span>`;
+
+            const todayStr = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+            const newComment = {
+                action: 'addComment',
+                nama: document.getElementById('comment-nama').value.trim(),
+                angkatan: document.getElementById('comment-angkatan').value.trim(),
+                komentar: document.getElementById('comment-isi').value.trim(),
+                timestamp: todayStr
+            };
+
+            const applyNewComment = () => {
+                if (isUsingDummyComments) {
+                    alumniComments = [newComment];
+                    isUsingDummyComments = false;
+                } else {
+                    alumniComments.unshift(newComment);
+                }
+            };
+
+            if (gasWebAppUrl) {
+                updateStatusBadge('loading');
+                try {
+                    await fetch(gasWebAppUrl, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(newComment)
+                    });
+                    applyNewComment();
+                    updateStatusBadge('connected');
+                    showToast('Komentar Anda berhasil ditambahkan!', 'success');
+                } catch (err) {
+                    console.error(err);
+                    applyNewComment();
+                    localStorage.setItem('tracer_smayo_dummy_comments', JSON.stringify(alumniComments));
+                    localStorage.setItem('tracer_smayo_is_real_comments', 'true');
+                    updateStatusBadge('local');
+                    showToast('Komentar disimpan secara lokal.', 'info');
+                }
+            } else {
+                applyNewComment();
+                localStorage.setItem('tracer_smayo_dummy_comments', JSON.stringify(alumniComments));
+                localStorage.setItem('tracer_smayo_is_real_comments', 'true');
+                showToast('Komentar Anda berhasil ditambahkan!', 'success');
+            }
+
+            btn.disabled = false;
+            btn.innerHTML = originalHTML;
+            toggleCommentModal(false);
+            renderComments();
+        }
+
+        function escapeHTML(str) {
+            return String(str).replace(/[&<>"']/g, function(m) {
+                return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m];
             });
         }
 
@@ -927,7 +1170,18 @@ function doPost(e) {
                 studiLanjut: document.getElementById('input-studi-lanjut').value
             };
 
+            const applyNewEntry = () => {
+                // Hapus seluruh data dummy dan ganti dengan data asli pertama kali saat alumni mengisi
+                if (isUsingDummyData) {
+                    alumniData = [newEntry];
+                    isUsingDummyData = false;
+                } else {
+                    alumniData.unshift(newEntry);
+                }
+            };
+
             if (gasWebAppUrl) {
+                updateStatusBadge('loading');
                 try {
                     await fetch(gasWebAppUrl, {
                         method: 'POST',
@@ -935,17 +1189,21 @@ function doPost(e) {
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify(newEntry)
                     });
-                    alumniData.unshift(newEntry);
+                    applyNewEntry();
+                    updateStatusBadge('connected');
                     showToast('Data tracer study berhasil dikirim ke Google Sheets!', 'success');
                 } catch (err) {
                     console.error(err);
                     showToast('Gagal mengirim ke GAS, menyimpan secara lokal.', 'error');
-                    alumniData.unshift(newEntry);
+                    applyNewEntry();
                     localStorage.setItem('tracer_smayo_dummy_data', JSON.stringify(alumniData));
+                    localStorage.setItem('tracer_smayo_is_real_data', 'true');
+                    updateStatusBadge('local');
                 }
             } else {
-                alumniData.unshift(newEntry);
+                applyNewEntry();
                 localStorage.setItem('tracer_smayo_dummy_data', JSON.stringify(alumniData));
+                localStorage.setItem('tracer_smayo_is_real_data', 'true');
                 showToast('Terima kasih! Data alumni SMAYO berhasil disimpan.', 'success');
             }
 
