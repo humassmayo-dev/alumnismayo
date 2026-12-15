@@ -644,7 +644,7 @@ function doPost(e) {
                 const result = await response.json();
                 if (result.status === 'success') {
                     alumniData = result.data.length > 0 ? result.data : [...initialDummyData];
-                    updateStatusBadge(true, 'Terhubung: Google Sheets');
+                    updateStatusBadge(true, 'Terhubung Database');
                     showToast('Data berhasil disinkronkan dari Google Sheets!', 'success');
                 } else {
                     throw new Error('Format respon GAS tidak valid');
@@ -689,7 +689,7 @@ function doPost(e) {
             if (isConnected) {
                 badge.className = "flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200";
                 badge.querySelector('span').className = "w-2 h-2 rounded-full bg-emerald-500";
-                statusText.textContent = text || "Terhubung: Google Sheets";
+                statusText.textContent = text || "Terhubung Database";
             } else {
                 badge.className = "flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200";
                 badge.querySelector('span').className = "w-2 h-2 rounded-full bg-amber-500 animate-pulse";
