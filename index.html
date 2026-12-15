@@ -37,6 +37,32 @@
             background: #94a3b8; 
         }
     </style>
+
+    <!-- Integrasi tampilan Blogger: hanya aktif saat tertanam -->
+    <style>
+        html.smayo-embedded, html.smayo-embedded body {
+            height: auto !important;
+            min-height: 0 !important;
+            overflow-y: visible !important;
+            margin: 0;
+        }
+        .smayo-embedded body > header { position: static !important; }
+        .smayo-embedded body > header > div,
+        .smayo-embedded body > main { max-width: none !important; }
+        .smayo-embedded #comment-modal:not(.hidden) {
+            position: static !important;
+            margin: 1rem 0;
+            border-radius: 1rem;
+        }
+        .smayo-embedded #toast-container {
+            position: absolute !important;
+            bottom: auto !important;
+            max-width: calc(100% - 2rem);
+        }
+    </style>
+    <script>
+        if (window.self !== window.top) document.documentElement.classList.add('smayo-embedded');
+    </script>
 </head>
 <body class="text-slate-800 antialiased selection:bg-blue-100 selection:text-blue-900">
 
@@ -1349,6 +1375,58 @@ function doPost(e) {
                 setTimeout(() => toast.remove(), 300);
             }, 3500);
         }
+    </script>
+
+    <!-- Sinkronisasi tinggi iframe dengan Blogger -->
+    <script>
+    (function () {
+        if (window.self === window.top) return;
+        const parentOrigin = 'https://sman1yosowilangun.blogspot.com';
+        const main = document.querySelector('body > main');
+        const header = document.querySelector('body > header');
+        const modal = document.getElementById('comment-modal');
+        const toast = document.getElementById('toast-container');
+        const comments = document.getElementById('comments-list');
+        comments.before(modal);
+        let lastHeight = 0, pending = false, visibleTop = 0;
+        function sendHeight(force) {
+            const height = Math.ceil(Math.max(header.getBoundingClientRect().bottom, main.getBoundingClientRect().bottom) + window.scrollY);
+            if (height > 0 && (force || height !== lastHeight)) {
+                lastHeight = height;
+                window.parent.postMessage({type:'smayo-alumni-resize', height:height}, parentOrigin);
+            }
+        }
+        function schedule() {
+            if (pending) return;
+            pending = true;
+            requestAnimationFrame(function () { pending = false; sendHeight(false); });
+        }
+        function placeToast() {
+            toast.style.top = Math.max(12, Math.min(visibleTop + 12, Math.max(12, lastHeight - toast.offsetHeight - 12))) + 'px';
+        }
+        window.addEventListener('message', function (event) {
+            if (event.origin !== parentOrigin || event.source !== window.parent || !event.data) return;
+            if (event.data.type === 'smayo-alumni-request-size') sendHeight(true);
+            if (event.data.type === 'smayo-alumni-viewport') {
+                visibleTop = Math.max(0, Number(event.data.top) || 0);
+                placeToast();
+            }
+        });
+        const observer = new ResizeObserver(schedule);
+        observer.observe(header);
+        observer.observe(main);
+        new MutationObserver(placeToast).observe(toast, {childList:true});
+        window.addEventListener('load', schedule);
+        window.addEventListener('resize', schedule);
+        if (document.fonts) document.fonts.ready.then(schedule);
+        const originalSwitch = window.switchTab;
+        window.switchTab = function (name) {
+            originalSwitch(name);
+            schedule();
+            window.parent.postMessage({type:'smayo-alumni-scroll-top'}, parentOrigin);
+        };
+        schedule();
+    })();
     </script>
 </body>
 </html>
