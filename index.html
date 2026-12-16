@@ -38,37 +38,34 @@
         }
     </style>
 
-    <!-- Integrasi tampilan Blogger: hanya aktif saat tertanam -->
+    <!-- SMAYO V2.7: integrasi Blogger -->
     <style>
-        html.smayo-embedded, html.smayo-embedded body {
-            height: auto !important;
-            min-height: 0 !important;
-            overflow-y: visible !important;
-            margin: 0;
-        }
-        .smayo-embedded body > header { position: static !important; }
-        .smayo-embedded body > header > div,
-        .smayo-embedded body > main { max-width: none !important; }
-        .smayo-embedded #comment-modal:not(.hidden) {
-            position: static !important;
-            margin: 1rem 0;
-            border-radius: 1rem;
-        }
-        .smayo-embedded #toast-container {
-            position: absolute !important;
-            bottom: auto !important;
-            max-width: calc(100% - 2rem);
-        }
+html.smayo-embedded, html.smayo-embedded body {
+  height:auto !important; min-height:0 !important; margin:0;
+}
+#smayo-embed-root { display:flow-root; width:100%; min-width:0; }
+html.smayo-embedded #smayo-embed-root { height:auto !important; min-height:0 !important; }
+html.smayo-embedded #smayo-embed-root > header { position:static !important; }
+html.smayo-embedded #smayo-embed-root > header > div,
+html.smayo-embedded #smayo-embed-root > main { max-width:none !important; }
+html.smayo-embedded #comment-modal:not(.hidden) {
+  position:static !important; margin:1rem 0; border-radius:1rem;
+}
+html.smayo-embedded #toast-container {
+  position:absolute !important; bottom:auto !important; max-width:calc(100% - 2rem);
+}
+@media(max-width:420px) {
+  html.smayo-embedded #smayo-embed-root > header > div > div:first-child { height:auto; min-height:64px; gap:8px; padding:8px 0; }
+}
     </style>
-    <script>
-        if (window.self !== window.top) document.documentElement.classList.add('smayo-embedded');
-    </script>
+    <script>if (window.self !== window.top) document.documentElement.classList.add('smayo-embedded');</script>
 </head>
 <body class="text-slate-800 antialiased selection:bg-blue-100 selection:text-blue-900">
 
     <!-- Notifikasi Toast (Pengganti alert) -->
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2"></div>
 
+    <div id="smayo-embed-root">
     <!-- Header / Navbar -->
     <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -619,6 +616,7 @@ function doPost(e) {
         </section>
 
     </main>
+    </div>
 
     <!-- JAVASCRIPT LOGIC -->
     <script>
@@ -1377,56 +1375,74 @@ function doPost(e) {
         }
     </script>
 
-    <!-- Sinkronisasi tinggi iframe dengan Blogger -->
+    <!-- SMAYO V2.7: auto resize -->
     <script>
-    (function () {
-        if (window.self === window.top) return;
-        const parentOrigin = 'https://sman1yosowilangun.blogspot.com';
-        const main = document.querySelector('body > main');
-        const header = document.querySelector('body > header');
-        const modal = document.getElementById('comment-modal');
-        const toast = document.getElementById('toast-container');
-        const comments = document.getElementById('comments-list');
-        comments.before(modal);
-        let lastHeight = 0, pending = false, visibleTop = 0;
-        function sendHeight(force) {
-            const height = Math.ceil(Math.max(header.getBoundingClientRect().bottom, main.getBoundingClientRect().bottom) + window.scrollY);
-            if (height > 0 && (force || height !== lastHeight)) {
-                lastHeight = height;
-                window.parent.postMessage({type:'smayo-alumni-resize', height:height}, parentOrigin);
-            }
-        }
-        function schedule() {
-            if (pending) return;
-            pending = true;
-            requestAnimationFrame(function () { pending = false; sendHeight(false); });
-        }
-        function placeToast() {
-            toast.style.top = Math.max(12, Math.min(visibleTop + 12, Math.max(12, lastHeight - toast.offsetHeight - 12))) + 'px';
-        }
-        window.addEventListener('message', function (event) {
-            if (event.origin !== parentOrigin || event.source !== window.parent || !event.data) return;
-            if (event.data.type === 'smayo-alumni-request-size') sendHeight(true);
-            if (event.data.type === 'smayo-alumni-viewport') {
-                visibleTop = Math.max(0, Number(event.data.top) || 0);
-                placeToast();
-            }
-        });
-        const observer = new ResizeObserver(schedule);
-        observer.observe(header);
-        observer.observe(main);
-        new MutationObserver(placeToast).observe(toast, {childList:true});
-        window.addEventListener('load', schedule);
-        window.addEventListener('resize', schedule);
-        if (document.fonts) document.fonts.ready.then(schedule);
+    if (window.self !== window.top) {
+      document.getElementById('comments-list').before(document.getElementById('comment-modal'));
+      if (typeof window.switchTab === 'function') {
         const originalSwitch = window.switchTab;
         window.switchTab = function (name) {
-            originalSwitch(name);
-            schedule();
-            window.parent.postMessage({type:'smayo-alumni-scroll-top'}, parentOrigin);
+          originalSwitch(name);
+          if (window.smayoNotifyHeight) window.smayoNotifyHeight();
+          if (window.smayoScrollTop) window.smayoScrollTop();
         };
-        schedule();
-    })();
+      }
+    }
+(function () {
+  'use strict';
+  if (window.self === window.top) return;
+  var parentOrigin = 'https://sman1yosowilangun.blogspot.com';
+  var root = document.getElementById('smayo-embed-root');
+  if (!root) return;
+  document.documentElement.classList.add('smayo-embedded');
+  var lastHeight = 0, pending = false;
+  var visibleTop = 0, visibleHeight = 0;
+  function sendHeight(force) {
+    var height = Math.ceil(root.getBoundingClientRect().height);
+    if (height > 0 && (force || height !== lastHeight)) {
+      lastHeight = height;
+      window.parent.postMessage({type:'smayo-alumni-resize', height:height}, parentOrigin);
+    }
+    placeOverlays();
+  }
+  function schedule() {
+    if (pending) return;
+    pending = true;
+    requestAnimationFrame(function () { pending = false; sendHeight(false); });
+  }
+  function placeOverlays() {
+    var toast = document.getElementById('toast-container');
+    if (toast) toast.style.top = Math.max(0, Math.min(visibleTop + 12, Math.max(0, lastHeight - toast.offsetHeight - 12))) + 'px';
+    if (visibleHeight > 0) {
+      document.documentElement.style.setProperty('--smayo-visible-top', Math.max(0, visibleTop) + 'px');
+      document.documentElement.style.setProperty('--smayo-visible-height', visibleHeight + 'px');
+    }
+  }
+  window.addEventListener('message', function (event) {
+    if (event.origin !== parentOrigin || event.source !== window.parent || !event.data) return;
+    if (event.data.type === 'smayo-alumni-request-size') sendHeight(true);
+    if (event.data.type === 'smayo-alumni-viewport') {
+      visibleTop = Math.max(0, Number(event.data.top) || 0);
+      visibleHeight = Math.max(0, Number(event.data.height) || 0);
+      placeOverlays();
+    }
+  });
+  if (window.ResizeObserver) new ResizeObserver(schedule).observe(root);
+  if (window.MutationObserver) {
+    new MutationObserver(schedule).observe(root, {childList:true, subtree:true, attributes:true, characterData:true});
+    var toast = document.getElementById('toast-container');
+    if (toast) new MutationObserver(placeOverlays).observe(toast, {childList:true});
+  }
+  window.addEventListener('load', schedule);
+  window.addEventListener('resize', schedule);
+  root.addEventListener('load', schedule, true);
+  if (document.fonts) document.fonts.ready.then(schedule);
+  window.smayoNotifyHeight = schedule;
+  window.smayoScrollTop = function () {
+    window.parent.postMessage({type:'smayo-alumni-scroll-top'}, parentOrigin);
+  };
+  schedule();
+})();
     </script>
 </body>
 </html>
