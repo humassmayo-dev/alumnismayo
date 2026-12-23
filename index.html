@@ -44,6 +44,9 @@ html.smayo-embedded, html.smayo-embedded body {
   height:auto !important; min-height:0 !important; margin:0;
 }
 #smayo-embed-root { display:flow-root; width:100%; min-width:0; }
+/* Suppress inner vertical scrollbar only when a trusted parent confirms the frame fits. */
+html.smayo-embedded.smayo-frame-fits, html.smayo-embedded.smayo-frame-fits body { overflow-y:hidden !important; }
+#respondent-table-scroll { max-width:100%; overflow-x:auto; overflow-y:hidden; }
 html.smayo-embedded #smayo-embed-root { height:auto !important; min-height:0 !important; }
 html.smayo-embedded #smayo-embed-root > header { position:static !important; }
 html.smayo-embedded #smayo-embed-root > header > div,
@@ -469,15 +472,27 @@ html.smayo-embedded #toast-container {
                         <h2 class="text-lg font-bold text-slate-900">Direktori Responden Alumni SMAYO</h2>
                         <p class="text-xs text-slate-500">Daftar alumni yang telah mengisi kuesioner pelacakan dan ditampilkan di direktori.</p>
                     </div>
-                    <div class="flex items-center gap-2 w-full sm:w-auto">
-                        <div class="relative flex-1 sm:w-64">
+                    <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                        <div class="flex items-center gap-2 shrink-0">
+                            <label for="respondent-page-size" class="text-xs font-medium text-slate-600">Tampilkan</label>
+                            <select id="respondent-page-size" onchange="changeRespondentPageSize(this.value)" class="bg-white rounded-lg border border-slate-200 px-2.5 py-2 text-sm text-slate-700 focus:ring-2 focus:ring-blue-500 outline-none">
+                                <option value="10" selected>10</option>
+                                <option value="25">25</option>
+                                <option value="50">50</option>
+                                <option value="100">100</option>
+                                <option value="250">250</option>
+                                <option value="all">Semua</option>
+                            </select>
+                            <span class="text-xs text-slate-500">baris</span>
+                        </div>
+                        <div class="relative flex-1 sm:w-64" style="min-width:180px;">
                             <i class="fas fa-search absolute left-3.5 top-3 text-slate-400 text-sm"></i>
-                            <input type="text" id="search-input" oninput="renderTable()" placeholder="Cari nama, kota, kampus/kerja..." class="w-full pl-9 pr-4 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                            <input type="text" id="search-input" oninput="renderTable(true)" placeholder="Cari nama, kota, kampus/kerja..." class="w-full pl-9 pr-4 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
                         </div>
                     </div>
                 </div>
 
-                <div class="overflow-x-auto">
+                <div id="respondent-table-scroll" class="overflow-x-auto">
                     <table class="w-full text-left border-collapse" style="min-width:950px">
                         <thead>
                             <tr class="bg-slate-50 border-y border-slate-200 text-xs uppercase text-slate-500 font-semibold">
@@ -493,6 +508,14 @@ html.smayo-embedded #toast-container {
                             <!-- Diisi melalui JavaScript -->
                         </tbody>
                     </table>
+                </div>
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-t border-slate-100 pt-4 mt-2">
+                    <p id="respondent-range" role="status" aria-live="polite" class="text-xs text-slate-500">0 data</p>
+                    <nav aria-label="Navigasi halaman responden" class="flex flex-wrap items-center gap-2">
+                        <button id="respondent-prev" type="button" onclick="changeRespondentPage(-1)" disabled class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-blue-50 disabled:opacity-40 disabled:cursor-not-allowed"><i class="fas fa-chevron-left mr-1" aria-hidden="true"></i>Sebelumnya</button>
+                        <span id="respondent-page-label" class="px-1 text-xs text-slate-600 whitespace-nowrap">Halaman 0 dari 0</span>
+                        <button id="respondent-next" type="button" onclick="changeRespondentPage(1)" disabled class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-blue-50 disabled:opacity-40 disabled:cursor-not-allowed">Berikutnya<i class="fas fa-chevron-right ml-1" aria-hidden="true"></i></button>
+                    </nav>
                 </div>
             </div>
         </section>
@@ -695,18 +718,48 @@ function profileUrl(platform,raw){
     }else if(!/^https?:\/\//i.test(value))candidate='https://'+value;
     try{const u=new URL(candidate);if(!['http:','https:'].includes(u.protocol)||u.username||u.password||!hosts[platform].includes(u.hostname.toLowerCase()))return '';u.protocol='https:';return u.href;}catch{return '';}
 }
-function renderTable(){
+let respondentPage=1,respondentPageSize=10,respondentPageCount=0;
+function changeRespondentPageSize(value){
+    respondentPageSize=value==='all'?'all':([10,25,50,100,250].includes(Number(value))?Number(value):10);
+    respondentPage=1;renderTable();
+}
+function changeRespondentPage(delta){
+    if(!respondentPageCount)return;
+    const target=Math.max(1,Math.min(respondentPageCount,respondentPage+delta));
+    if(target===respondentPage)return;
+    respondentPage=target;renderTable();
+    if(window.smayoScrollTop){
+        requestAnimationFrame(()=>requestAnimationFrame(()=>window.smayoScrollTop()));
+    }else{
+        const view=el('view-data');
+        if(view.getBoundingClientRect().top<0)view.scrollIntoView({block:'start',behavior:'auto'});
+    }
+}
+function renderTable(resetPage=false){
+    if(resetPage===true)respondentPage=1;
     const tbody=el('table-body'),q=el('search-input').value.trim().toLowerCase();
     tbody.innerHTML='';
     const filtered=directory.filter(r=>[r.nama,r.tahun,r.kabupaten,r.kecamatan,r.provinsi,r.detailAktivitas,r.aktivitas,r.studiLanjut,r.pendidikanTerakhir].some(v=>String(v||'').toLowerCase().includes(q)));
-    if(!filtered.length){
+    const count=filtered.length;
+    const pageSize=respondentPageSize==='all'?Math.max(count,1):respondentPageSize;
+    respondentPageCount=count?Math.ceil(count/pageSize):0;
+    respondentPage=Math.min(Math.max(1,respondentPage),Math.max(1,respondentPageCount));
+    const start=count?(respondentPage-1)*pageSize:0;
+    const end=Math.min(start+pageSize,count);
+    el('respondent-range').textContent=count
+        ?'Menampilkan '+(start+1)+'–'+end+' dari '+count+' responden'+(q?' (hasil pencarian)':'')
+        :'0 responden'+(q?' (hasil pencarian)':'');
+    el('respondent-page-label').textContent='Halaman '+(count?respondentPage:0)+' dari '+respondentPageCount;
+    el('respondent-prev').disabled=!count||respondentPage<=1;
+    el('respondent-next').disabled=!count||respondentPage>=respondentPageCount;
+    if(!count){
         const tr=document.createElement('tr'),td=document.createElement('td');
-        td.colSpan=6;td.className='py-8 text-center text-slate-400';td.textContent=!stats?'Data belum tersedia.':'Tidak ada data alumni yang cocok.';tr.appendChild(td);tbody.appendChild(tr);return;
+        td.colSpan=6;td.className='py-8 text-center text-slate-400';td.textContent=!stats?'Data belum tersedia.':'Tidak ada data alumni yang cocok.';tr.appendChild(td);tbody.appendChild(tr);if(window.smayoNotifyHeight)window.smayoNotifyHeight();return;
     }
     // All sheet-derived text is escaped, never interpreted as HTML.
     const esc=v=>escapeHTML(String(v||'—'));
     const aktivitasColors={'Kuliah':'bg-indigo-100 text-indigo-700','Kerja':'bg-emerald-100 text-emerald-700','Lainnya':'bg-amber-100 text-amber-700'};
-    filtered.forEach(item=>{
+    filtered.slice(start,end).forEach(item=>{
         const badgeClass=Object.prototype.hasOwnProperty.call(aktivitasColors,item.aktivitas)?aktivitasColors[item.aktivitas]:'bg-slate-100 text-slate-700';
         const tr=document.createElement('tr');tr.className='hover:bg-slate-50/80 transition';
         const profile=profileUrl(item.medsos,item.linkMedsos);
@@ -721,6 +774,7 @@ function renderTable(){
             <td class="py-3.5 px-4">${contactLine}${socialLine}</td>`;
         tbody.appendChild(tr);
     });
+    if(window.smayoNotifyHeight)window.smayoNotifyHeight();
 }
         function renderComments() {
             const container = document.getElementById('comments-list');
@@ -937,7 +991,7 @@ async function handleCommentSubmit(e){
 
     </script>
 
-    <!-- SMAYO V2.7: auto resize -->
+    <!-- SMAYO V4.1: auto-resize for official school domain and legacy Blogspot -->
     <script>
     if (window.self !== window.top) {
       document.getElementById('comments-list').before(document.getElementById('comment-modal'));
@@ -953,17 +1007,45 @@ async function handleCommentSubmit(e){
 (function () {
   'use strict';
   if (window.self === window.top) return;
-  var parentOrigin = 'https://sman1yosowilangun.blogspot.com';
+  var allowedParents = [
+    'https://www.sman1yosowilangun.sch.id',
+    'https://sman1yosowilangun.sch.id',
+    'https://sman1yosowilangun.blogspot.com'
+  ];
+  var parentOrigin = '';
+  try {
+    var refOrigin = new URL(document.referrer).origin;
+    if (allowedParents.indexOf(refOrigin) !== -1) parentOrigin = refOrigin;
+  } catch (err) {}
   var root = document.getElementById('smayo-embed-root');
   if (!root) return;
-  document.documentElement.classList.add('smayo-embedded');
-  var lastHeight = 0, pending = false;
+  var html = document.documentElement;
+  html.classList.add('smayo-embedded');
+  var lastHeight = 0, pending = false, acknowledged = false;
   var visibleTop = 0, visibleHeight = 0;
+  function send(data) {
+    // Never use '*'. If referrer is absent, only the matching approved origin
+    // receives the message; the trusted parent will identify itself on reply.
+    var targets = parentOrigin ? [parentOrigin] : allowedParents;
+    targets.forEach(function (origin) {
+      window.parent.postMessage(data, origin);
+    });
+  }
+  function measuredHeight() {
+    return Math.max(1, Math.ceil(root.getBoundingClientRect().height));
+  }
+  function setFitClass(height) {
+    // Avoid clipping if the parent has not applied the requested height yet.
+    // Once it fits, the outer Blogger page is the only vertical scroller.
+    var viewportHeight = html.clientHeight || window.innerHeight;
+    html.classList.toggle('smayo-frame-fits', acknowledged && viewportHeight >= height);
+  }
   function sendHeight(force) {
-    var height = Math.ceil(root.getBoundingClientRect().height);
-    if (height > 0 && (force || height !== lastHeight)) {
+    var height = measuredHeight();
+    setFitClass(height);
+    if (force || height !== lastHeight) {
       lastHeight = height;
-      window.parent.postMessage({type:'smayo-alumni-resize', height:height}, parentOrigin);
+      send({type:'smayo-alumni-resize', height:height});
     }
     placeOverlays();
   }
@@ -974,18 +1056,27 @@ async function handleCommentSubmit(e){
   }
   function placeOverlays() {
     var toast = document.getElementById('toast-container');
-    if (toast) toast.style.top = Math.max(0, Math.min(visibleTop + 12, Math.max(0, lastHeight - toast.offsetHeight - 12))) + 'px';
+    if (toast) {
+      var top = Math.max(0, Math.min(visibleTop + 12, Math.max(0, lastHeight - toast.offsetHeight - 12))) + 'px';
+      if (toast.style.top !== top) toast.style.top = top;
+    }
     if (visibleHeight > 0) {
-      document.documentElement.style.setProperty('--smayo-visible-top', Math.max(0, visibleTop) + 'px');
-      document.documentElement.style.setProperty('--smayo-visible-height', visibleHeight + 'px');
+      html.style.setProperty('--smayo-visible-top', Math.max(0, visibleTop) + 'px');
+      html.style.setProperty('--smayo-visible-height', visibleHeight + 'px');
     }
   }
   window.addEventListener('message', function (event) {
-    if (event.origin !== parentOrigin || event.source !== window.parent || !event.data) return;
-    if (event.data.type === 'smayo-alumni-request-size') sendHeight(true);
-    if (event.data.type === 'smayo-alumni-viewport') {
-      visibleTop = Math.max(0, Number(event.data.top) || 0);
-      visibleHeight = Math.max(0, Number(event.data.height) || 0);
+    if (event.source !== window.parent || allowedParents.indexOf(event.origin) === -1 || !event.data) return;
+    var type = event.data.type;
+    if (type !== 'smayo-alumni-request-size' && type !== 'smayo-alumni-viewport') return;
+    parentOrigin = event.origin;
+    acknowledged = true;
+    if (type === 'smayo-alumni-request-size') sendHeight(true);
+    if (type === 'smayo-alumni-viewport') {
+      var top = Number(event.data.top), height = Number(event.data.height);
+      visibleTop = Number.isFinite(top) ? Math.max(0, top) : 0;
+      visibleHeight = Number.isFinite(height) ? Math.max(0, height) : 0;
+      setFitClass(measuredHeight());
       placeOverlays();
     }
   });
@@ -995,14 +1086,16 @@ async function handleCommentSubmit(e){
     var toast = document.getElementById('toast-container');
     if (toast) new MutationObserver(placeOverlays).observe(toast, {childList:true});
   }
-  window.addEventListener('load', schedule);
+  window.addEventListener('load', function () { sendHeight(true); });
   window.addEventListener('resize', schedule);
   root.addEventListener('load', schedule, true);
   if (document.fonts) document.fonts.ready.then(schedule);
   window.smayoNotifyHeight = schedule;
-  window.smayoScrollTop = function () {
-    window.parent.postMessage({type:'smayo-alumni-scroll-top'}, parentOrigin);
-  };
+  window.smayoScrollTop = function () { send({type:'smayo-alumni-scroll-top'}); };
+  // Recover from iframe/parent loading in either order; parent also requests size.
+  [0, 350, 1200, 3000].forEach(function (delay) {
+    setTimeout(function () { sendHeight(true); }, delay);
+  });
   schedule();
 })();
     </script>
